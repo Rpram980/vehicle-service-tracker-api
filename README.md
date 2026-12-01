@@ -1,4 +1,4 @@
-﻿# Vehicle Service Tracker API
+# Vehicle Service Tracker API
 
 [![CI](https://github.com/Rpram980/vehicle-service-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Rpram980/vehicle-service-tracker-api/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
@@ -14,16 +14,16 @@ any VIN through the free [NHTSA vPIC API](https://vpic.nhtsa.dot.gov/api/).
 
 ## Features
 
-- **JWT authentication** â€“ register / login, bcrypt-hashed passwords.
-- **Vehicles** â€“ full CRUD, strictly scoped to the owner; globally unique VIN.
-- **VIN decoding** â€“ `GET /vehicles/decode/{vin}` calls NHTSA (timeout + error mapping), and
+- **JWT authentication** – register / login, bcrypt-hashed passwords.
+- **Vehicles** – full CRUD, strictly scoped to the owner; globally unique VIN.
+- **VIN decoding** – `GET /vehicles/decode/{vin}` calls NHTSA (timeout + error mapping), and
   `auto_fill_from_vin` fills make / model / year / body type when creating a vehicle.
-- **Service records** â€“ CRUD with `service_type`, `date`, `odometer_km`, `cost`, `notes`.
-- **Summary** â€“ `GET /vehicles/{id}/summary` returns total cost, last service date and count using a
+- **Service records** – CRUD with `service_type`, `date`, `odometer_km`, `cost`, `notes`.
+- **Summary** – `GET /vehicles/{id}/summary` returns total cost, last service date and count using a
   single SQL aggregate query.
-- **Pagination & filtering** â€“ `limit` / `offset`, filter by `service_type` and date range.
-- **Consistent errors** â€“ every failure is `{"error": {"code", "message", "details"}}`.
-- **Ops** â€“ `/health` (pings the DB), structured logging, Docker, Alembic migrations, CI.
+- **Pagination & filtering** – `limit` / `offset`, filter by `service_type` and date range.
+- **Consistent errors** – every failure is `{"error": {"code", "message", "details"}}`.
+- **Ops** – `/health` (pings the DB), structured logging, Docker, Alembic migrations, CI.
 
 ## Architecture
 
@@ -37,7 +37,7 @@ flowchart LR
         Services --> VinSvc["VinDecoderService<br/>(httpx)"]
         Routers -.-> Schemas["schemas<br/>(Pydantic v2)"]
         Repos --> Models["models<br/>(SQLAlchemy 2.0)"]
-        Core["core<br/>config Â· security Â· exceptions"] -.-> Routers
+        Core["core<br/>config · security · exceptions"] -.-> Routers
         Core -.-> Services
     end
 
@@ -48,23 +48,23 @@ flowchart LR
 
 ```
 app/
-â”œâ”€â”€ api/          routers, dependencies, global exception handlers
-â”œâ”€â”€ core/         settings, JWT/password security, domain exceptions, logging, VIN rules
-â”œâ”€â”€ db/           declarative base, engine and session factory
-â”œâ”€â”€ models/       SQLAlchemy ORM models (User, Vehicle, ServiceRecord)
-â”œâ”€â”€ repositories/ one repository class per aggregate (all SQL lives here)
-â”œâ”€â”€ schemas/      Pydantic request/response models
-â””â”€â”€ services/     business logic classes (Auth, Vehicle, ServiceRecord, VinDecoder)
+├── api/          routers, dependencies, global exception handlers
+├── core/         settings, JWT/password security, domain exceptions, logging, VIN rules
+├── db/           declarative base, engine and session factory
+├── models/       SQLAlchemy ORM models (User, Vehicle, ServiceRecord)
+├── repositories/ one repository class per aggregate (all SQL lives here)
+├── schemas/      Pydantic request/response models
+└── services/     business logic classes (Auth, Vehicle, ServiceRecord, VinDecoder)
 ```
 
 ## Tech stack
 
-Python 3.11+ Â· FastAPI Â· PostgreSQL Â· SQLAlchemy 2.0 Â· Alembic Â· Pydantic v2 Â· python-jose Â·
-passlib/bcrypt Â· httpx Â· PyTest (+ pytest-cov) Â· Ruff Â· Docker / docker-compose Â· GitHub Actions
+Python 3.11+ · FastAPI · PostgreSQL · SQLAlchemy 2.0 · Alembic · Pydantic v2 · python-jose ·
+passlib/bcrypt · httpx · PyTest (+ pytest-cov) · Ruff · Docker / docker-compose · GitHub Actions
 
 ## Setup
 
-### Option A â€“ Docker (one command)
+### Option A – Docker (one command)
 
 ```bash
 docker compose up --build
@@ -74,7 +74,7 @@ The API is available at <http://localhost:8000> (Swagger UI at <http://localhost
 Migrations run automatically on start. For anything beyond local use, copy `.env.example` to `.env`
 and set a real `SECRET_KEY`.
 
-### Option B â€“ Local
+### Option B – Local
 
 Requires Python 3.11+ and a running PostgreSQL.
 
@@ -126,13 +126,13 @@ curl -H "Authorization: Bearer $TOKEN" localhost:8000/vehicles/1/summary
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/health` | Liveness + DB check |
-| POST | `/auth/register` Â· `/auth/login` | Create account Â· get JWT |
-| POST/GET | `/vehicles` | Create Â· list (paginated) |
+| POST | `/auth/register` · `/auth/login` | Create account · get JWT |
+| POST/GET | `/vehicles` | Create · list (paginated) |
 | GET | `/vehicles/decode/{vin}` | Decode VIN via NHTSA |
-| GET/PUT/DELETE | `/vehicles/{id}` | Read Â· update Â· delete |
+| GET/PUT/DELETE | `/vehicles/{id}` | Read · update · delete |
 | GET | `/vehicles/{id}/summary` | Aggregated stats |
-| POST/GET | `/vehicles/{id}/services` | Create Â· list (filter + paginate) |
-| PUT/DELETE | `/services/{id}` | Update Â· delete a record |
+| POST/GET | `/vehicles/{id}/services` | Create · list (filter + paginate) |
+| PUT/DELETE | `/services/{id}` | Update · delete a record |
 
 Other users' vehicles/records return `404` (not `403`) so IDs cannot be probed.
 
@@ -162,7 +162,7 @@ Lint: `ruff check . && ruff format --check .`
    cp .env.example .env
    # set a strong SECRET_KEY and POSTGRES_PASSWORD
    ```
-4. `docker compose up -d --build` â€“ migrations run on container start.
+4. `docker compose up -d --build` – migrations run on container start.
 5. Put Nginx (or an ALB) in front for TLS (e.g. Let's Encrypt via `certbot`) and proxy to port 8000.
    For production, consider RDS instead of the Postgres container and remove the published `5432` port.
 
